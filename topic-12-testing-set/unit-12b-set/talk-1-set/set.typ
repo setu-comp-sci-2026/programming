@@ -16,6 +16,7 @@
 ]
 
 #slide(title: [Analogy: A Programmer’s Toolbox])[
+    #align(center)[#image("assets/hammer.png", width: 40%)]
 Imagine building a garden shed.
 - You could make your own hammer, saw and screwdriver.
 - Or you could use reliable tools already designed for the job.
@@ -188,7 +189,7 @@ plt.show()
 ]
 
 #slide(title: [What Does the Chart Tell Us?])[
-#align(center)[#image("balances.png", width: 73%)]
+#align(center)[#image("assets/balances.png", width: 73%)]
 The dashed line is the mean balance. Which accounts are above it?
 ]
 
@@ -248,7 +249,7 @@ valid = {"Python", 42, (1, 2)}
 ]
 
 #slide(title: [Set Operations: Two Groups])[
-#align(center)[#image("sets.png", width: 78%)]
+#align(center)[#image("assets/sets.png", width: 78%)]
 A = students who know Python; B = students who know Java.
 ]
 

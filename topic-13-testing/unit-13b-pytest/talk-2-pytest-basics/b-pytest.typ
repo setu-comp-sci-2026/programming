@@ -2,20 +2,16 @@
 #import themes.stargazer: *
 #import "@preview/numbly:0.1.0": numbly
 
-#let my-logo = image("assets/python.png", width: 1.5cm, height: 1.5cm)
-#let opaque-logo = image("assets/UShape-SETU.png", width: 60%)
 
 #show: stargazer-theme.with(
   aspect-ratio: "16-9",
   config-info(
     color: rgb("#c6f1c7"),
     title: [Python Programming Fundamentals],
-    subtitle: [pytest Basics],
+    subtitle: [Introduction to Pytest],
     author: [Programming Fundamentals Team],
     date: datetime.today(),
     institution: [SETU],
-    logo-position: bottom + right,
-    logo: my-logo,
   ),
 )
 #show raw.where(block: true): it => block(
@@ -39,186 +35,185 @@
 )
 
 #set heading(numbering: numbly("{1}.", default: "1.1"))
-#set page(background: place(left + top, dx: 8.5em, dy: 1em)[#opaque-logo])
 #title-slide()
-#set page(background: none)
 #outline-slide()
 
-= Installing pytest
 
-```bash
-pip install pytest
-```
+= Our Testing Toolkit
 
-Or inside a virtual environment:
-```bash
+- `assert`: a Python statement for checking a condition.
+- `unittest`: testing framework included with Python.
+- `pytest`: third-party framework with simple test functions and useful failure reports.
+- VS Code Testing view: discover and run tests using the Python extension.
+
+We will use pytest today. Documentation: #link("https://docs.pytest.org/")[docs.pytest.org].
+
+= Install Pytest
+
+```sh
 python -m pip install pytest
-
-# Verify installation
-pytest --version
+python -m pytest --version
 ```
+- Run commands in the terminal, not inside a Python file.
+- On macOS/Linux use `python3` if that is your interpreter command.
+- Select the correct interpreter in VS Code.
 
-In VS Code: open the Command Palette, search "Python: Configure Tests", select pytest, choose your test folder.
 
-= Naming Conventions
-
-pytest uses *discovery* — it automatically finds tests if you follow the conventions:
-
-#table(
-  columns: (auto, 1fr),
-  stroke: 0.5pt,
-  inset: 8pt,
-  [*Convention*], [*Example*],
-  [Test files start with `test_`], [`test_product.py`],
-  [Test functions start with `test_`], [`test_valid_price()`],
-  [Test classes start with `Test`], [`TestProduct`],
-)
-
-Typical folder structure:
-```
-lab13/
-├── product.py
-├── bank_account.py
-└── tests/
-    ├── test_product.py
-    └── test_bank_account.py
-```
-
-= The `assert` Statement
+= A First Assertion
 
 ```python
-# assert checks that a condition is True
-# If False, the test FAILS with an AssertionError
+def add(a, b):
+    return a + b
 
-assert 1 + 1 == 2             # passes
-assert "hello".upper() == "HELLO"  # passes
-
-assert [1, 2, 3][1] == 2      # passes
-assert isinstance(42, int)    # passes
-
-# Failing assert — with optional message
-value = compute_something()
-assert value > 0, f"Expected positive, got {value}"
+assert add(2, 3) == 5
 ```
+- If the expression is true, execution continues.
+- If false, Python raises AssertionError.
+- Assertions are for checking expectations, not validating user input in production code.
 
-= Writing Your First Tests
-
-```python
-# tests/test_product.py
-from product import Product
-
-def test_product_name():
-    p = Product("Apple", 1.99, 101)
-    assert p.get_name() == "Apple"
-
-def test_product_price():
-    p = Product("Apple", 1.99, 101)
-    assert p.get_price() == 1.99
-
-def test_product_id():
-    p = Product("Apple", 1.99, 101)
-    assert p.get_product_id() == 101
-
-def test_product_str():
-    p = Product("Apple", 1.99, 101)
-    assert str(p) == "Product [101]: Apple — €1.99"
-```
-
-= Running pytest
-
-From the terminal (in your project folder):
-
-```bash
-# Run all tests
-pytest
-
-# Run a specific file
-pytest tests/test_product.py
-
-# Verbose output (shows each test name)
-pytest -v
-
-# Short traceback
-pytest --tb=short
-```
-
-= Reading pytest Output
-
-```
-========== test session starts ==========
-collected 4 items
-
-tests/test_product.py::test_product_name PASSED   [25%]
-tests/test_product.py::test_product_price PASSED  [50%]
-tests/test_product.py::test_product_id PASSED     [75%]
-tests/test_product.py::test_product_str FAILED    [100%]
-
-=========== FAILURES ============
-test_product_str - AssertionError:
-  assert 'Product [101]: Apple — €1.99' ==
-         'Product [101]: Apple - €1.99'
-         ← em dash vs hyphen!
-```
-
-= Testing Validation
-
-```python
-import pytest
-from product import Product
-
-def test_invalid_price_raises_value_error():
-    with pytest.raises(ValueError):
-        Product("Apple", -1.0, 101)
-
-def test_zero_price_raises_value_error():
-    with pytest.raises(ValueError):
-        Product("Apple", 0.0, 101)
-
-def test_empty_name_raises_value_error():
-    with pytest.raises(ValueError):
-        Product("", 1.99, 101)
-
-def test_whitespace_name_raises_value_error():
-    with pytest.raises(ValueError):
-        Product("   ", 1.99, 101)
-```
-
-= Testing the BankAccount
+= Our First Pytest Test
 
 ```python
 from bank_account import BankAccount
 
-def test_initial_balance():
-    account = BankAccount("Alice", 100.0)
-    assert account.get_balance() == 100.0
-
 def test_deposit():
-    account = BankAccount("Alice", 100.0)
-    account.deposit(50.0)
-    assert account.get_balance() == 150.0
-
-def test_withdraw():
-    account = BankAccount("Alice", 100.0)
-    account.withdraw(30.0)
-    assert account.get_balance() == 70.0
-
-def test_overdraft_raises():
-    account = BankAccount("Alice", 50.0)
-    with pytest.raises(ValueError):
-        account.withdraw(100.0)
+    account = BankAccount("A001", "Alice", 100)
+    account.deposit(50)
+    assert account.balance == 150
 ```
+Save in `test_bank_account.py`. No test class is required.
 
-#slide(
-    title: none,
-    header: none,
-    footer: none,
-    align: center + horizon)[
-    #text(size: 2em, weight: "bold")[
-  
-    Thanks for Watching - Any questions?
-    
-    #v(2em)
-    
-    #image("assets/thanks.png", width: 5cm)
-  ]]
+= Arrange, Act, Assert
 
+```python
+def test_deposit():
+    # Arrange: prepare the object
+    account = BankAccount("A001", "Alice", 100)
+    # Act: perform the operation
+    account.deposit(50)
+    # Assert: check the outcome
+    assert account.balance == 150
+```
+Each test should have a clear purpose and independent starting state.
+
+= Run and Discover Tests
+
+```sh
+python -m pytest -v
+python -m pytest test_bank_account.py -v
+```
+- Run from the project folder.
+- Name files `test_*.py` and functions `test_*`.
+- Pytest discovers tests and reports pass/fail results.
+- VS Code: Python: Configure Tests → pytest → project folder.
+
+= Read a Failure Report
+
+#text(size: 15pt)[Illustrative output after deliberately breaking deposit:]
+```text
+FAILED test_bank_account.py::test_deposit
+    assert account.balance == 150
+E   assert 100 == 150
+```
+- Expected: 150; actual: 100.
+- Read the failing assertion and traceback.
+- Investigate the implementation, then restore it and rerun.
+- Do not change the expected result simply to make the test pass.
+
+= Test a Boundary
+
+```python
+def test_withdraw_entire_balance():
+    account = BankAccount("A001", "Alice", 100)
+    account.withdraw(100)
+    assert account.balance == 0
+```
+Why is withdrawing exactly the available balance a useful boundary case?
+
+= Testing Exceptions
+
+```python
+import pytest
+
+def test_overdraw():
+    account = BankAccount("A001", "Alice", 100)
+    with pytest.raises(ValueError):
+        account.withdraw(101)
+    assert account.balance == 100
+```
+The test fails if the expected exception is not raised. Also check that rejected operations do not alter state.
+
+= Testing Properties
+
+```python
+def test_blank_name():
+    account = BankAccount("A001", "Alice", 100)
+    with pytest.raises(ValueError):
+        account.name = "   "
+    assert account.name == "Alice"
+```
+Test the public property rather than `_name`. The implementation may change later.
+
+= Testing Our Bank Collection
+
+```python
+from bank import Bank
+
+def test_duplicate_account():
+    bank = Bank()
+    account = BankAccount("A001", "Alice", 100)
+    assert bank.add_account(account) is True
+    assert bank.add_account(account) is False
+    assert len(bank.accounts) == 1
+```
+Test the return value AND the resulting collection.
+
+= Testing Our Expert System
+
+```python
+from rule import Rule
+
+def test_rule_matches():
+    rule = Rule({"power_on": "yes",
+                 "display_on": "no"}, "Check monitor")
+    answers = {"power_on": "yes", "display_on": "no"}
+    assert rule.matches(answers) is True
+```
+No menu, input or JSON file is needed to test this logic.
+
+= A Negative Rule Test
+
+```python
+def test_rule_missing_answer():
+    rule = Rule({"power_on": "yes",
+                 "display_on": "no"}, "Check monitor")
+    assert rule.matches({"power_on": "yes"}) is False
+```
+What would happen if `matches()` returned True inside its loop?
+
+= Testing the Recommendation Engine
+
+```python
+from troubleshooter import Troubleshooter
+
+def test_recommendation():
+    system = Troubleshooter()
+    system.rules.append(Rule({"power_on": "no"},
+                             "Check cable"))
+    assert system.recommend({"power_on": "no"}) == "Check cable"
+```
+Also test no matching rule and overlapping rules (first match wins).
+
+= Live Coding Challenge
+
+- Write a test for a negative deposit.
+- Write a test for finding a missing account.
+- Write a test for a rule with one incorrect answer.
+- Run the tests; deliberately introduce one bug and rerun.
+- Restore the code and confirm the tests pass.
+
+Use the chat to explain what each test proves.
+
+= Questions?
+
+#align(center + horizon)[#text(size: 1.6em, weight: "bold")[Thanks for watching — any questions?]]

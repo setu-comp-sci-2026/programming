@@ -2,20 +2,16 @@
 #import themes.stargazer: *
 #import "@preview/numbly:0.1.0": numbly
 
-#let my-logo = image("assets/python.png", width: 1.5cm, height: 1.5cm)
-#let opaque-logo = image("assets/UShape-SETU.png", width: 60%)
 
 #show: stargazer-theme.with(
   aspect-ratio: "16-9",
   config-info(
     color: rgb("#c6f1c7"),
     title: [Python Programming Fundamentals],
-    subtitle: [Test-Driven Development],
+    subtitle: [Testing and Test-Driven Development],
     author: [Programming Fundamentals Team],
     date: datetime.today(),
     institution: [SETU],
-    logo-position: bottom + right,
-    logo: my-logo,
   ),
 )
 #show raw.where(block: true): it => block(
@@ -39,128 +35,136 @@
 )
 
 #set heading(numbering: numbly("{1}.", default: "1.1"))
-#set page(background: place(left + top, dx: 8.5em, dy: 1em)[#opaque-logo])
 #title-slide()
-#set page(background: none)
 #outline-slide()
 
-= What is TDD?
 
-== Test-Driven Development
+= Today: Can We Trust Our Code?
 
-TDD is a development practice where you write *tests before code*:
+- A program runs without crashing. Does that mean it is correct?
+- We have built classes, menus, rules and persistent storage.
+- Today we learn how to gather evidence that our code behaves as intended.
+- Testing is part of development, not just something we do at the end.
 
-1. *Red* — Write a failing test (it fails because the code doesn't exist yet)
-2. *Green* — Write the *minimum* code to make the test pass
-3. *Refactor* — Clean up the code while keeping tests green
+= What Should happen?
 
-#v(.5em)
-Benefits:
-- Forces you to think about the interface before implementation
-- Every line of code is covered by at least one test
-- Bugs are caught immediately
-- Tests serve as living documentation
+```python
+account = BankAccount("A001", "Alice", 100)
+account.withdraw(150)
+```
+What should happen?
+- A: Balance becomes negative.
+- B: Withdrawal is rejected and balance stays at 100.
+- C: Account is deleted.
 
-= Unit Testing vs Integration Testing
+*The specification tells us what correct means.*
 
-#table(
-  columns: (1fr, 1fr),
-  stroke: 0.5pt,
-  inset: 8pt,
-  [*Unit Test*], [*Integration Test*],
-  [Tests one class/function in isolation], [Tests how components work together],
-  [Fast — milliseconds], [Slower — may involve files/DB/network],
-  [Many, covering each method], [Fewer, covering key workflows],
-  [Easy to locate failures], [Harder to pinpoint failures],
+= What Is Software Testing?
+Testing is the process of checking software behaviour against expected behaviour.
+#align(center)[
+  #image("assets/testing-process.png", width: 100%, height:50%
+  )
+]
+- A test passes when its checks succeed.
+- A failed test provides evidence of a problem with the code, test or assumptions.
+- Passing tests do not prove that there are no bugs.
+
+= Why Do We Test?
+
+- Find defects before users encounter them.
+- Check requirements and business rules.
+- Build confidence when refactoring or adding features.
+- Prevent old bugs from returning (regression testing).
+- Document what we expect our code to do.
+
+*Would you trust an AI-generated change to your bank without testing it?*
+
+= Where Testing Fits
+#align(center)[
+  #image("assets/testingfits.png", width: 100%, height:50%
+  )
+]
+
+- Decide expected behaviour before writing a test.
+- Run tests throughout development, not just before release.
+- When a defect is found, investigate, fix and retest.
+- Keep useful tests so that future changes can be checked again.
+
+= Testing and Debugging Are Different
+
+#grid(columns: (1fr, 1fr), gutter: 15pt,
+  block(fill: rgb("#eaf2ff"), inset: 12pt)[*Testing*
+
+Does the code behave as expected?
+
+Example: withdrawal test fails.],
+  block(fill: rgb("#e6f7ef"), inset: 12pt)[*Debugging*
+
+Why does the code behave incorrectly?
+
+Example: inspect the balance and withdrawal condition.],
 )
+Use the debugger we covered earlier to investigate a failing test.
 
-We will focus on *unit tests* using pytest.
+= Different Levels of Testing
+
+#table(columns: (1fr, 2fr), inset: 7pt,
+  [*Level*], [*Example*],
+  [Unit], [Test one BankAccount method in isolation.],
+  [Integration], [Check Bank and JSON storage work together.],
+  [System], [Run the complete menu-driven application.],
+  [Acceptance], [Check the system meets the user's requirements.],
+)
+Today our main focus is automated unit testing.
+
+= Manual and Automated Testing
+
+- Manual: enter values in the menu and inspect the output.
+- Automated: write code that executes and checks another piece of code.
+- Manual testing is useful for exploring usability and unexpected interactions.
+- Automated tests are repeatable and fast to rerun.
+- Both approaches are useful; neither replaces the other.
+
+= Design a Test Before Coding
+
+#table(columns: (1.3fr, 1fr, 1.5fr), inset: 6pt,
+ [*Scenario*], [*Input*], [*Expected*],
+ [Normal withdrawal], [40 from 100], [Balance 60],
+ [Boundary], [100 from 100], [Balance 0],
+ [Too much], [101 from 100], [ValueError],
+ [Invalid amount], [0 or -1], [ValueError],
+)
+For rejected withdrawals, also check that the balance remains unchanged.
+
+
+= Test-Driven Development (TDD)
+
+Write a test before implementing the behaviour.
+- *Red:* write a test that fails for the expected reason.
+- *Green:* write enough code to make it pass.
+- *Refactor:* improve the code while keeping the tests passing.
+
+TDD encourages small steps; it does not guarantee complete coverage.
+
+= Red, Green, Refactor: BankAccount
+
+```python
+def test_deposit():
+    account = BankAccount("A001", "Alice", 100)
+    account.deposit(50)
+    assert account.balance == 150
+```
+- Red: a placeholder deposit method leaves the balance at 100.
+- Green: implement the deposit operation and rerun.
+- Refactor: improve the implementation without changing behaviour.
 
 = What Makes a Good Test?
 
-- *Fast* — should run in milliseconds
-- *Isolated* — doesn't depend on other tests or external state
-- *Repeatable* — same result every run
-- *Self-checking* — uses `assert`, not manual inspection
-- *Named clearly* — `test_deposit_increases_balance()`
+- Fast, isolated and repeatable.
+- Clear name and expected result.
+- Self-checking: use assertions rather than visual inspection.
+- Arrange, Act, Assert: prepare, execute, check.
 
-#v(.5em)
-A test has three parts (Arrange-Act-Assert / AAA):
-```
-Arrange: set up the object/data
-Act:     call the method
-Assert:  check the result
-```
+= Questions?
 
-= The BankAccount Class
-
-```python
-class BankAccount:
-    def __init__(self, owner: str, balance: float = 0.0):
-        self.__owner = owner
-        self.__balance = balance
-
-    def deposit(self, amount: float):
-        if amount <= 0:
-            raise ValueError("Deposit must be positive")
-        self.__balance += amount
-
-    def withdraw(self, amount: float):
-        if amount <= 0:
-            raise ValueError("Withdrawal must be positive")
-        if amount > self.__balance:
-            raise ValueError("Insufficient funds")
-        self.__balance -= amount
-
-    def get_balance(self) -> float:
-        return self.__balance
-```
-
-= Red-Green-Refactor Cycle
-
-*Red:* Write a failing test
-```python
-def test_deposit_increases_balance():
-    account = BankAccount("Alice", 100.0)
-    account.deposit(50.0)
-    assert account.get_balance() == 150.0
-```
-Run it → FAIL (BankAccount doesn't exist yet)
-
-*Green:* Implement `BankAccount.deposit()` → test passes
-
-*Refactor:* Improve the code (rename variables, extract helpers) → tests still green
-
-= Unit vs Integration Test Example
-
-```python
-# Unit test — tests BankAccount in isolation
-def test_withdraw_reduces_balance():
-    account = BankAccount("Bob", 200.0)
-    account.withdraw(75.0)
-    assert account.get_balance() == 125.0
-
-# Integration test — tests Shop save+load together
-def test_shop_persists_to_json(tmp_path):
-    shop = Shop("Test")
-    shop.add_product(Product("Apple", 1.99, 101))
-    shop.save_to_json(str(tmp_path / "shop.json"))
-
-    shop2 = Shop("Loaded")
-    shop2.load_from_json(str(tmp_path / "shop.json"))
-    assert len(shop2.get_all_products()) == 1
-```
-#slide(
-    title: none,
-    header: none,
-    footer: none,
-    align: center + horizon)[
-    #text(size: 2em, weight: "bold")[
-  
-    Thanks for Watching - Any questions?
-    
-    #v(2em)
-    
-    #image("assets/thanks.png", width: 5cm)
-  ]]
-
+#align(center + horizon)[#text(size: 1.6em, weight: "bold")[Thanks for watching — any questions?]]

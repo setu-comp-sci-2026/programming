@@ -2,20 +2,16 @@
 #import themes.stargazer: *
 #import "@preview/numbly:0.1.0": numbly
 
-#let my-logo = image("assets/python.png", width: 1.5cm, height: 1.5cm)
-#let opaque-logo = image("assets/UShape-SETU.png", width: 60%)
 
 #show: stargazer-theme.with(
   aspect-ratio: "16-9",
   config-info(
     color: rgb("#c6f1c7"),
     title: [Python Programming Fundamentals],
-    subtitle: [pytest Fixtures and Advanced Features],
+    subtitle: [Pytest Fixtures and Advanced Features],
     author: [Programming Fundamentals Team],
     date: datetime.today(),
     institution: [SETU],
-    logo-position: bottom + right,
-    logo: my-logo,
   ),
 )
 #show raw.where(block: true): it => block(
@@ -39,31 +35,26 @@
 )
 
 #set heading(numbering: numbly("{1}.", default: "1.1"))
-#set page(background: place(left + top, dx: 8.5em, dy: 1em)[#opaque-logo])
 #title-slide()
-#set page(background: none)
 #outline-slide()
 
-= The Problem with Repeated Setup
+
+= Repeated Setup in Our Tests
 
 ```python
-# Without fixtures — repetitive!
 def test_deposit():
-    account = BankAccount("Alice", 100.0)   # repeated
-    account.deposit(50.0)
-    assert account.get_balance() == 150.0
+    account = BankAccount("A001", "Alice", 100)
+    account.deposit(50)
+    assert account.balance == 150
 
-def test_withdraw():
-    account = BankAccount("Alice", 100.0)   # repeated
-    account.withdraw(30.0)
-    assert account.get_balance() == 70.0
-
-def test_balance():
-    account = BankAccount("Alice", 100.0)   # repeated again
-    assert account.get_balance() == 100.0
+def test_initial_balance():
+    account = BankAccount("A001", "Alice", 100)
+    assert account.balance == 100
 ```
+- Both tests create the same starting object.
+- Can we reuse the Arrange code without sharing a mutable object?
 
-= `@pytest.fixture`
+= Introducing Pytest Fixtures
 
 ```python
 import pytest
@@ -71,149 +62,163 @@ from bank_account import BankAccount
 
 @pytest.fixture
 def account():
-    """Provides a fresh BankAccount for each test."""
-    return BankAccount("Alice", 100.0)
+    return BankAccount("A001", "Alice", 100)
 
-# Use it as a parameter — pytest injects it automatically
 def test_deposit(account):
-    account.deposit(50.0)
-    assert account.get_balance() == 150.0
+    account.deposit(50)
+    assert account.balance == 150
+```
+Pytest calls the fixture automatically when a test requests it by name.
+
+= Fixtures and Test Isolation
+
+#grid(columns: (1fr, 1fr), gutter: 15pt,
+  block(fill: rgb("#eaf2ff"), inset: 10pt)[*Test 1*
+
+  Fixture creates account (€100)
+
+  ↓ Deposit €50
+
+  Assert balance is €150],
+  block(fill: rgb("#e6f7ef"), inset: 10pt)[*Test 2*
+
+  Fixture creates a new account (€100)
+
+  ↓ Check initial balance
+
+  Assert balance is €100],
+)
+- By default, each requesting test gets its own fixture result.
+- One test should not depend on changes made by another.
+- Think of resetting equipment before each science experiment.
+
+= Fixtures and Arrange, Act, Assert
+
+```python
+@pytest.fixture
+def account():
+    return BankAccount("A001", "Alice", 100)  # Arrange
 
 def test_withdraw(account):
-    account.withdraw(30.0)
-    assert account.get_balance() == 70.0
+    account.withdraw(40)                      # Act
+    assert account.balance == 60              # Assert
 ```
-
-Each test gets a *fresh* `account` — changes in one test don't affect others.
+- The fixture provides the starting state.
+- The test still describes the operation and expected result.
+- DRY: Don't Repeat Yourself.
 
 = Fixture Scope
 
-```python
-@pytest.fixture(scope="function")  # default — new per test
-def account():
-    return BankAccount("Alice", 100.0)
+#table(columns: (1fr, 2fr), inset: 6pt,
+  [*Scope*], [*Lifetime*],
+  [function (default)], [One test],
+  [class], [One test class],
+  [module], [One test module],
+  [package], [One test package],
+  [session], [One testing session],
+)
+Use the default scope for our mutable BankAccount objects. Wider scopes can share state between tests.
 
-@pytest.fixture(scope="module")   # shared across all tests in file
-def db_connection():
-    conn = setup_db()
-    yield conn           # "yield" fixtures support teardown
-    conn.close()         # teardown — runs after all tests in module
-```
+= Setup and Teardown
 
-`yield` fixtures are useful for setup/teardown:
 ```python
 @pytest.fixture
-def temp_shop(tmp_path):
-    shop = Shop("Test")
-    shop.add_product(Product("Apple", 1.99, 101))
-    yield shop
-    # teardown: nothing needed — tmp_path is cleaned automatically
+def account():
+    print("Setting up test")
+    account = BankAccount("A001", "Alice", 100)
+    yield account
+    print("Cleaning up after test")
 ```
+- Before `yield`: setup.
+- At `yield`: provide the object to the test.
+- After `yield`: teardown, even if the test fails.
+- Useful for files and connections; our BankAccount needs no explicit cleanup.
 
-= `conftest.py`
+= JUnit and Pytest: Similar Ideas
 
-== Shared fixtures
+#table(columns: (1fr, 1.7fr), inset: 6pt,
+  [*JUnit 5*], [*Pytest equivalent idea*],
+  [`@BeforeEach`], [Function-scoped fixture],
+  [`@BeforeAll`], [Class-scoped fixture],
+  [`@AfterEach`], [After yield in function-scoped fixture],
+  [`@AfterAll`], [After yield in class-scoped fixture],
+  [`@Test`], [Function named test],
+  [`assertEquals`], [`assert`],
+  [`assertThrows`], [`pytest.raises()`],
+)
+Fixtures are requested by name; they are not automatically used by every test unless configured to be.
 
-Create `tests/conftest.py` — fixtures here are available to *all test files* in the folder:
+= Predict: Will Both Tests Pass?
 
 ```python
-# tests/conftest.py
+def test_deposit(account):
+    account.deposit(50)
+    assert account.balance == 150
+
+def test_initial_balance(account):
+    assert account.balance == 100
+```
+- Assume our default fixture creates an account with €100.
+- Would the answer change if we shared one account across both tests?
+- Why should tests pass regardless of execution order?
+
+= Shared Fixtures: conftest.py
+
+```python
+# conftest.py (in the test folder)
 import pytest
 from bank_account import BankAccount
-from product import Product
-from shop import Shop
 
 @pytest.fixture
 def account():
-    return BankAccount("Alice", 100.0)
-
-@pytest.fixture
-def product():
-    return Product("Apple", 1.99, 101)
-
-@pytest.fixture
-def populated_shop():
-    shop = Shop("Test Shop")
-    shop.add_product(Product("Apple",  1.99, 101))
-    shop.add_product(Product("Bread",  2.50, 102))
-    shop.add_product(Product("Milk",   1.20, 103))
-    return shop
+    return BankAccount("A001", "Alice", 100)
 ```
+Tests in this folder and its subfolders can request `account` without importing the fixture.
 
-= `@pytest.mark.parametrize`
-
-== Test multiple inputs with one function
+= Parametrised Rule Tests
 
 ```python
 import pytest
-from product import Product
+from rule import Rule
 
-@pytest.mark.parametrize("name, price, pid", [
-    ("Apple",  1.99, 101),
-    ("Bread",  2.50, 102),
-    ("Milk",   1.20, 103),
+@pytest.mark.parametrize("answer, expected", [
+    ("no", True), ("yes", False), (None, False)
 ])
-def test_product_creation(name, price, pid):
-    p = Product(name, price, pid)
-    assert p.get_name()         == name
-    assert p.get_price()        == price
-    assert p.get_product_id()   == pid
+def test_power_rule(answer, expected):
+    rule = Rule({"power_on": "no"}, "Check cable")
+    assert rule.matches({"power_on": answer}) is expected
 ```
+Pytest runs one test per row.
 
-This runs 3 tests automatically — one per row.
+= Coverage: An Optional Tool
 
-= Testing Exceptions with `pytest.raises`
-
-```python
-import pytest
-from product import Product
-
-def test_negative_price_raises():
-    with pytest.raises(ValueError):
-        Product("Apple", -1.0, 101)
-
-def test_zero_price_raises():
-    with pytest.raises(ValueError):
-        Product("Apple", 0.0, 101)
-
-# Check the error message
-def test_negative_price_message():
-    with pytest.raises(ValueError, match="greater than 0"):
-        Product("Apple", -1.0, 101)
+```sh
+python -m pip install pytest-cov
+python -m pytest --cov=bank_account --cov-report=term-missing
 ```
+- Coverage shows which executable lines ran during testing.
+- Use missing lines to identify possible gaps.
+- High coverage does not guarantee good tests or correct code.
 
-= Code Coverage Overview
+= Assignment 2: What Should I Test?
 
-```bash
-# Install
-pip install pytest-cov
+- Matching rules: all conditions match, one fails, missing answer.
+- Recommendation: first match, no match, overlapping rules.
+- CRUD: duplicates, missing keys, invalid updates.
+- Persistence: save/load round trip and missing or damaged files (use temporary test files, not real data).
+- Menu: manually test invalid choices and complete consultations.
 
-# Run with coverage
-pytest --cov=. --cov-report=term-missing
-```
+Choose tests that reflect your own requirements.
 
-Output:
-```
-Name            Stmts   Miss  Cover   Missing
----------------------------------------------
-product.py         28      2    93%   45, 52
-bank_account.py    18      0   100%
----------------------------------------------
-TOTAL              46      2    96%
-```
+= Takeaway: Own Your Solution
 
-- Aim for > 80% coverage
-- Lines 45 and 52 are not tested — write tests for them!
-#slide(
-    title: none,
-    header: none,
-    footer: none,
-    align: center + horizon)[
-    #text(size: 2em, weight: "bold")[
-  
-    Thanks for Watching - Any questions?
-    
-    #v(2em)
-    
-    #image("assets/thanks.png", width: 5cm)
-  ]]
+- Tests help you evaluate suggested changes, including AI-generated code.
+- A passing test suite is evidence, not a guarantee.
+- Keep tests small, meaningful and repeatable.
+- Understand why each test exists and what it checks.
+
+*Working code is a starting point. Tested, understood code is a stronger solution.*
+
+= Questions?
+
+#align(center + horizon)[#text(size: 1.6em, weight: "bold")[Thanks for watching — any questions?]]
