@@ -15,7 +15,7 @@
 - Testing is part of development, not just something we do at the end.
 ]
 
-#slide(title: [Starter Poll: Is This Bank Working?])[
+#slide(title: [What are we expecting to happen?])[
 ```python
 account = BankAccount("A001", "Alice", 100)
 account.withdraw(150)
