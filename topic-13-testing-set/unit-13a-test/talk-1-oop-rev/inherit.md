@@ -3,6 +3,6 @@ icon:
   type: grommet-icons:inherit
   color: Gold
 ---
-Inheritence
+Inheritance
 
 Bringing OOP Together
