@@ -49,7 +49,7 @@
 == Reusing and extending classes
 
 Inheritance lets a *child class* (subclass) receive all the attributes and methods of a *parent class* (superclass), then add or change them.
-
+#pause
 #v(.5em)
 Think of it as: "A SavingsAccount *is-a* BankAccount."
 
@@ -58,7 +58,7 @@ BankAccount
 ├── SavingsAccount
 └── CurrentAccount
 ```
-
+#pause
 Benefits:
 - Avoid repeating code in every subclass
 - Model real-world hierarchies naturally
