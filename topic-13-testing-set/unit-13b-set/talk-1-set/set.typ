@@ -267,42 +267,6 @@ print(a.intersection(b))
 Union: either group or both. Intersection: both groups.
 ]
 
-#slide(title: [Difference and Symmetric Difference])[
-```python
-a = {"Alice", "Bob", "Cara"}
-b = {"Bob", "Cara", "Dan"}
-
-print(a - b)  # Alice
-print(b - a)  # Dan
-print(a ^ b)  # Alice and Dan
-```
-Difference is directional. Symmetric difference means in exactly one group.
-]
-
-#slide(title: [Sets in Our Expert System])[
-```python
-required = {"power_on", "display_on"}
-answers = {"power_on": "yes"}
-
-missing = required - set(answers)
-print(missing)  # {"display_on"}
-print(required <= set(answers))  # False
-```
-A set can check whether all required keys are present. It cannot check whether their answer values match the rule.
-]
-
-#slide(title: [Find Duplicate Question Keys])[
-```python
-seen = set()
-for question in questions:
-    if question.key in seen:
-        print("Duplicate:", question.key)
-    seen.add(question.key)
-```
-- Assumes a list of Question objects from last week.
-- A set helps validate uniqueness without changing the original list.
-- Keep the list for question order.
-]
 
 #slide(title: [List, Dictionary or Set?])[
 #text(size: 15pt)[#table(columns: (1.1fr, 1fr, 1fr, 1fr), inset: 5pt,
@@ -324,20 +288,14 @@ Which collection would you choose?
 - Consultation history in chronological order.
 - Account number mapped to a BankAccount object.
 
-Discuss in the chat before revealing the answers.
+
 ]
 
-#slide(title: [Activity Answers and JSON])[
+#slide(title: [Activity Answers])[
 - Ordered questions and consultation history: list.
 - Answers and account lookup: dictionary.
 - Unique identifiers: set.
-- JSON supports arrays and objects, but not Python sets directly.
-```python
-import json
-keys = {"power_on", "display_on"}
-print(json.dumps(sorted(keys)))
-```
-Convert back with `set()` after loading if uniqueness is required.
+
 ]
 
 #slide(title: [Final Module Takeaway])[
