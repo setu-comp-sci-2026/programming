@@ -1,8 +1,8 @@
 ---
 icon:
-  type: material-symbols-light:user-attributes
+  type: emojione-monotone:clapping-hands
   color: Gold
 ---
-Sets and Libraries
+And now the end is near..
 
-Build on the Work of Others
+Lets Celebrate

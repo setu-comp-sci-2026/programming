@@ -80,7 +80,7 @@
 
 #slide(title: [One Last Challenge — Assignment 2])[
   Our expert system assignment brings together much of what we have learned.
-  - Revisit the brief and marking criteria on Tutors.
+  
   - Build and check your questions, rules and recommendations.
   - Check your classes, knowledge persistence and input validation.
   - Test normal, unusual and invalid scenarios.
@@ -90,8 +90,8 @@
 ]
 
 #slide(title: [Keep Going — You Are Programmers!])[
-  - We do not need to memorise every Python method.
-  - We do need to know how to break down a problem, find information and evaluate a solution.
+  - You not need to memorise every Python method.
+  - You do need to know how to break down a problem, find information and evaluate a solution.
   - Errors, debugging and asking questions are all part of programming.
   - AI and libraries can help us, but understanding and ownership of our code still matter.
   #v(10pt)
@@ -121,5 +121,11 @@
     *Best of luck with Assignment 2!*
     #v(10pt)
     We wish you all a very Happy Christmas and a well-earned break.
+  ]
+  
+]
+#slide(title: [])[
+  #align(center + horizon)[
+    #image("assets/thanks.png", width: 100%)
   ]
 ]
